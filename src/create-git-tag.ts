@@ -13,6 +13,7 @@ async function createTag() {
     const ref = `tags/${tagName}`;
 
     const override = core.getInput('override') === 'true';
+    const tagMessage = core.getInput('tag_message');
 
     // Check if tag exists
     try {
@@ -35,8 +36,24 @@ async function createTag() {
     try {
       const sha = context.sha;
       console.log(`Creating tag '${tagName}' from '${sha}'`);
-      await client.rest.git.createRef({ owner, repo, ref: `refs/${ref}`, sha });
-      console.log(`Tag '${tagName}' created from '${sha}'.`);
+
+      if (tagMessage) {
+        // Create an annotated tag
+        const tagObject = await client.rest.git.createTag({
+          owner,
+          repo,
+          tag: tagName,
+          message: tagMessage,
+          object: sha,
+          type: 'commit',
+        });
+        await client.rest.git.createRef({ owner, repo, ref: `refs/${ref}`, sha: tagObject.data.sha });
+        console.log(`Annotated tag '${tagName}' created with message: '${tagMessage}'.`);
+      } else {
+        // Create a lightweight tag
+        await client.rest.git.createRef({ owner, repo, ref: `refs/${ref}`, sha });
+        console.log(`Lightweight tag '${tagName}' created from '${sha}'.`);
+      }
     } catch (error) {
       console.error(`Failed to create tag '${tagName}' from '${context.sha}': ${error}`);
       core.setFailed(`Failed to create tag '${tagName}' from '${context.sha}': ${error}`);

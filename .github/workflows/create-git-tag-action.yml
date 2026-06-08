@@ -28,4 +28,5 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: 'v1.0.0'  # Replace with your tag naming logic
+          tag_message: 'Initial version'  # optional
           override: 'true'  # Set to 'false' if you do not want to override existing tags

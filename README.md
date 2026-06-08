@@ -16,6 +16,9 @@ inputs:
   tag_name:
     description: 'Name of the tag to create'
     required: true
+  tag_message:
+    description: 'Message for the tag (creates an annotated tag if provided, lightweight tag otherwise)'
+    required: false
   override:
     description: 'Whether to override the tag if it exists'
     required: false
@@ -125,6 +128,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: 'v1.0.0'
+          tag_message: 'Initial version'  # optional
           override: 'true'
 ```
 
